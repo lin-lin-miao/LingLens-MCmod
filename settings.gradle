@@ -1,6 +1,7 @@
 pluginManagement {
     repositories {
-        maven { url = 'https://maven.fabricmc.net/' }
+        // 1.12.2 使用 ForgeGradle，移除 Fabric 仓库
+        maven { url = 'https://maven.minecraftforge.net/' }
         maven { url = 'https://maven.architectury.dev/' }
         maven { url = 'https://files.minecraftforge.net/maven/' }
         gradlePluginPortal()
@@ -10,5 +11,4 @@ pluginManagement {
 rootProject.name = 'linglens'
 
 include 'common'
-include 'fabric'
 include 'forge'
