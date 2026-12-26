@@ -11,10 +11,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * 维度 Tick 耗时跟踪器。
  * 在 ServerLevel.tick() 的 HEAD 和 TAIL 注入，记录每个维度的最近 tick 耗时。
  * 游戏性能查询(PerformanceQuery)通过此类获取各维度 MSPT。
- * 适用于 Minecraft 1.20.1，线程安全设计。
+ * 适用于 Minecraft 1.19.2，线程安全设计。
  * <p>
  * 设计说明：
- * - 在 1.20.1 中，维度 tick 在服务端主线程上串行执行，
+ * - 在 1.19.2 中，维度 tick 在服务端主线程上串行执行，
  * 命令执行也在同一线程，所以理论上是单线程访问。
  * - 使用 ConcurrentHashMap 保证跨平台和未来版本的线程安全性。
  * - 每个维度维护一个环形缓冲区（long[]），以及一个写入索引计数器，

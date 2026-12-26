@@ -17,7 +17,7 @@ import java.util.Map;
  * <p>
  * 各维度 tick 串行执行，因此全局 MSPT = 各维度 MSPT 之和，
  * TPS = min(20.0, 1000 ms / 全局 MSPT)。
- * 适用于 Minecraft 1.20.1 及类似版本。
+ * 适用于 Minecraft 1.19.2 及类似版本。
  */
 public class PerformanceQuery {
 

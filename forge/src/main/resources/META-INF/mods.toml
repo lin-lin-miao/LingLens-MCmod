@@ -1,5 +1,5 @@
 modLoader = "javafml"
-loaderVersion = "[46,)"
+loaderVersion = "[43,44)"
 #issueTrackerURL = ""
 license = "Insert License Here"
 
@@ -17,13 +17,13 @@ LingLens provides practical features such as offline player teleportation, perfo
 [[dependencies.linglens]]
 modId = "forge"
 mandatory = true
-versionRange = "[47,)"
+versionRange = "[43.3.0,44)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.linglens]]
 modId = "minecraft"
 mandatory = true
-versionRange = "[1.20,1.21)"
+versionRange = "[1.19.2]"
 ordering = "NONE"
 side = "BOTH"

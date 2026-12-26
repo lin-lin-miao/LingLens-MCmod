@@ -17,7 +17,7 @@ import org.slf4j.LoggerFactory;
  * Forge 聊天消息事件监听器。
  * <p>
  * 使用 {@link Mod.EventBusSubscriber} 注解自动注册到 Forge 事件总线。
- * 监听 {@link ServerChatEvent} 来缓存玩家聊天消息，
+ * 仅监听 {@link ServerChatEvent.Submitted}，避免缓存输入中的聊天预览。
  * 监听 {@link PlayerEvent.PlayerLoggedInEvent} 和 {@link PlayerEvent.PlayerLoggedOutEvent} 缓存登录/登出消息，
  * 监听 {@link AdvancementEvent.AdvancementEarnEvent} 缓存成就消息，
  * 监听 {@link LivingDeathEvent} 缓存死亡消息。
@@ -37,10 +37,10 @@ public final class ForgeChatEventListener {
      * @param event 聊天消息事件
      */
     @SubscribeEvent
-    public static void onServerChat(ServerChatEvent event) {
+    public static void onServerChat(ServerChatEvent.Submitted event) {
         try {
             ServerPlayer player = event.getPlayer();
-            if (player == null || player.level().isClientSide())
+            if (player == null || player.level.isClientSide())
                 return;
 
             String content = event.getMessage().getString();
@@ -48,7 +48,7 @@ public final class ForgeChatEventListener {
                 return;
 
             String senderName = player.getName().getString();
-            String dimension = player.level().dimension().location().toString();
+            String dimension = player.level.dimension().location().toString();
 
             ChatCache.getInstance().addMessage(
                     player.getUUID(),
@@ -73,7 +73,7 @@ public final class ForgeChatEventListener {
             ChatCache.getInstance().addMessage(
                     player.getUUID(),
                     player.getName().getString(),
-                    player.level().dimension().location().toString(),
+                    player.level.dimension().location().toString(),
                     msg);
         }
     }
@@ -87,7 +87,7 @@ public final class ForgeChatEventListener {
             String msg = player.getName().getString() + " §e离开了游戏";
             String dim = "minecraft:overworld";
             try {
-                dim = player.level().dimension().location().toString();
+                dim = player.level.dimension().location().toString();
             } catch (Exception ignored) {
             }
             ChatCache.getInstance().addMessage(
@@ -125,7 +125,7 @@ public final class ForgeChatEventListener {
 
             // 构建消息：玩家名 + 成就标题
             String msg = player.getName().getString() + " §a获得了成就 [§6" + title + "§a]";
-            String dim = player.level().dimension().location().toString();
+            String dim = player.level.dimension().location().toString();
 
             ChatCache.getInstance().addMessage(
                     player.getUUID(),
@@ -154,7 +154,7 @@ public final class ForgeChatEventListener {
             // 获取死亡消息（已包含玩家名和死亡原因）
             Component deathComponent = player.getCombatTracker().getDeathMessage();
             String deathMessage = deathComponent.getString();
-            String dim = player.level().dimension().location().toString();
+            String dim = player.level.dimension().location().toString();
 
             ChatCache.getInstance().addMessage(
                     player.getUUID(),

@@ -2,15 +2,22 @@
 
 # LingLens - 灵棱枢
 
-#### 综合 Minecraft 服务器管理模组（Fabric / Forge / NeoForge）
-- 1.20.1 > 主要
-- 1.20.X < 1.20.6 (未完全测试)
+#### 综合 Minecraft 服务器管理模组（Fabric / Forge）
+
+本分支针对 **Minecraft 1.19.2**，运行需要 Java 17。使用 Git 切换版本，构建时按当前分支选择依赖。
+
+```sh
+git switch 1.19.x
+./gradlew clean build
+```
+
+Windows 下可运行 `gradlew.bat clean build`。两个平台的成品分别位于 `fabric/build/libs/` 和 `forge/build/libs/`，文件名包含 Minecraft 版本。切换回其他版本可用 `git switch 1.20.x` 或 `git switch 1.21.x`。
 
 ---
 
 ## 简介
 
-LingLens 是一款面向服务器管理员的多功能管理模组，无需前置依赖。提供 **离线玩家传送、性能监控、实体统计、聊天缓存、玩家查询** 等实用功能，帮助管理员高效维护服务器。服务端/客户端可选。
+LingLens 是一款面向服务器管理员的多功能管理模组。提供 **离线玩家传送、性能监控、实体统计、聊天缓存、玩家查询** 等实用功能，帮助管理员高效维护服务器。服务端/客户端可选。
 
 > ps:大部分代码由deepseek生成
 
@@ -107,9 +114,9 @@ LingLens 是一款面向服务器管理员的多功能管理模组，无需前�
 
 ## 安装
 
-1. 下载对应版本的模组 jar 文件（Fabric / Forge / NeoForge）。
-2. 放入 `mods` 文件夹。
-3. 启动服务器，无需额外依赖。
+1. 使用 Fabric Loader 0.14.21 或更高版本并安装对应的 Fabric API，或使用 Forge 43.3.0 及以上的 43.x 版本。
+2. 将与游戏版本和加载器匹配的 LingLens 成品 jar 放入 `mods` 文件夹。跳过带有 `sources` 或 `dev` 后缀的文件。
+3. 启动服务器。
 
 ---
 

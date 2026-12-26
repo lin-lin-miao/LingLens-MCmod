@@ -2,6 +2,13 @@
 
 所有重要变更都将记录在此文件中。
 
+## [Unreleased]
+
+### Changed
+- 适配 Minecraft 1.19.2 的 Fabric 和 Forge，使用 Java 17。
+- 更新命令反馈、维度与物品注册表、聊天记录和死亡提示包的调用。
+- 构建产物文件名包含 Minecraft 版本。
+
 ## [1.0.0] - 2026-07-0?
 
 ### Added

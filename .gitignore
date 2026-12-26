@@ -1,4 +1,5 @@
 build/
+.tmp/
 *.ipr
 run/
 *.iws

@@ -39,7 +39,7 @@ public class ServerPlayerMixin {
                 ResourceLocation dimLoc = ResourceLocation.tryParse(pending.getDimension());
                 if (dimLoc != null) {
                     ResourceKey<Level> dimKey = ResourceKey.create(
-                            net.minecraft.core.registries.Registries.DIMENSION, dimLoc);
+                            net.minecraft.core.Registry.DIMENSION_REGISTRY, dimLoc);
                     ServerLevel targetLevel = server.getLevel(dimKey);
                     if (targetLevel != null) {
                         compound.putString("Dimension", pending.getDimension());

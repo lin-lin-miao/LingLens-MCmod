@@ -35,7 +35,7 @@ public final class FabricPlayerEventListener {
         // 玩家加入服务器
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayer player = handler.getPlayer();
-            if (!player.level().isClientSide()) {
+            if (!player.level.isClientSide()) {
                 PlayerInfoQuery.recordLogin(player.getUUID());
                 LOGGER.debug("[LingLens] Fabric 玩家 {} 登录，已记录时间戳", player.getGameProfile().getName());
             }
@@ -44,7 +44,7 @@ public final class FabricPlayerEventListener {
         // 玩家断开连接
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             ServerPlayer player = handler.getPlayer();
-            if (player != null && !player.level().isClientSide()) {
+            if (player != null && !player.level.isClientSide()) {
                 PlayerInfoQuery.recordLogout(player.getUUID());
                 LOGGER.debug("[LingLens] Fabric 玩家 {} 登出，已记录在线时长", player.getGameProfile().getName());
             }

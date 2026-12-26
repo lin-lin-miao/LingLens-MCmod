@@ -422,7 +422,7 @@ public class EntityStatsCache {
     }
 
     private String getDimensionKey(Entity entity) {
-        return entity.level().dimension().location().toString();
+        return entity.level.dimension().location().toString();
     }
 
     private String getTypeKey(Entity entity) {

@@ -38,7 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * <li>UUID: {@code ServerPlayer.getUUID()}</li>
  * <li>在线时长: {@code System.currentTimeMillis() - 登录时间戳}</li>
  * <li>当前位置: {@code ServerPlayer.position()}</li>
- * <li>当前维度: {@code ServerPlayer.level().dimension().location()}</li>
+ * <li>当前维度: {@code ServerPlayer.level.dimension().location()}</li>
  * <li>生命值: {@code ServerPlayer.getHealth()}</li>
  * <li>最大生命值: {@code ServerPlayer.getMaxHealth()}</li>
  * <li>盔甲值: {@code ServerPlayer.getArmorValue()}</li>
@@ -269,7 +269,7 @@ public final class PlayerInfoQuery {
 
             // 位置与维度
             var position = player.position();
-            ResourceLocation dimension = player.level().dimension().location();
+            ResourceLocation dimension = player.level.dimension().location();
 
             // 生命状态
             float health = player.getHealth();

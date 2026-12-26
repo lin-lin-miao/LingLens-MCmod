@@ -25,14 +25,13 @@ public final class FabricChatEventListener {
     public static void register() {
         // 1. 监听玩家聊天消息
         ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) -> {
-            if (sender == null || sender.level().isClientSide())
+            if (sender == null || sender.level.isClientSide())
                 return;
 
             try {
-                // Minecraft 1.20.1: PlayerChatMessage 使用 signedBody().content() 获取 Component
-                String content = message.signedBody().content();
+                String content = message.signedContent().plain();
                 String senderName = sender.getName().getString();
-                String dimension = sender.level().dimension().location().toString();
+                String dimension = sender.level.dimension().location().toString();
 
                 ChatCache.getInstance().addMessage(
                         sender.getUUID(),

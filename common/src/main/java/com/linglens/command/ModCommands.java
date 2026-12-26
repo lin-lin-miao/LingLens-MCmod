@@ -50,7 +50,7 @@ import java.util.UUID;
 
 import com.linglens.player.PlayerInfo;
 import com.linglens.player.PlayerInfoQuery;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.HoverEvent;
@@ -132,7 +132,7 @@ public class ModCommands {
                     MinecraftServer server = ctx.getSource().getServer();
                     SystemPerfResult sysResult = PerformanceQuery.getSystemPerf(server);
                     ctx.getSource().sendSuccess(
-                            () -> Component.literal(getFormatSysmsg(sysResult)),
+                            Component.literal(getFormatSysmsg(sysResult)),
                             false);
                     return 1;
                 }));
@@ -143,7 +143,7 @@ public class ModCommands {
                     MinecraftServer server = ctx.getSource().getServer();
                     PerformanceResult gameResult = PerformanceQuery.query(server);
                     ctx.getSource().sendSuccess(
-                            () -> Component.literal(getFormatGamemsg(server, gameResult)),
+                            Component.literal(getFormatGamemsg(server, gameResult)),
                             false);
                     return 1;
                 }));
@@ -165,7 +165,7 @@ public class ModCommands {
             sb.append("§f总加载区块: §a").append(chunkResult.getTotalLoaded()).append("\n");
             sb.append("§f强制加载区块: §a").append(chunkResult.getTotalForced()).append("\n");
 
-            ctx.getSource().sendSuccess(() -> Component.literal(sb.toString()), false);
+            ctx.getSource().sendSuccess(Component.literal(sb.toString()), false);
             LOGGER.debug("[LingLens] 综合性能命令执行: TPS={}+{}, MSPT={}ms, CPU={}, 内存={:.2f}MB, 区块={}",
                     String.format("%.2f", gameResult.tps()), String.format("%.2f", gameResult.idletps()),
                     String.format("%.2f", gameResult.mspt()),
@@ -181,7 +181,7 @@ public class ModCommands {
                     MinecraftServer server = ctx.getSource().getServer();
                     ChunkQueryResult chunkResult = ChunkQueryResult.queryAll(server);
                     ctx.getSource().sendSuccess(
-                            () -> Component.literal(chunkResult.toReadableString()),
+                            Component.literal(chunkResult.toReadableString()),
                             false);
                     // LOGGER.info("[LingLens] 区块统计查询: 总加载={}, 总强制={}",
                     // chunkResult.getTotalLoaded(), chunkResult.getTotalForced());
@@ -199,7 +199,7 @@ public class ModCommands {
             EntityStatsCache cache = EntityStatsCache.getInstance();
             EntityQueryResult result = cache.query(server);
             ctx.getSource().sendSuccess(
-                    () -> result.toReadableString(),
+                    result.toReadableString(),
                     false);
             return 1;
         });
@@ -210,13 +210,13 @@ public class ModCommands {
                 .executes(ctx -> {
                     MinecraftServer server = ctx.getSource().getServer();
                     ctx.getSource().sendSuccess(
-                            () -> Component.literal("§e[LingLens] 开始强制重建实体统计缓存..."),
+                            Component.literal("§e[LingLens] 开始强制重建实体统计缓存..."),
                             true);
                     long start = System.currentTimeMillis();
                     EntityStatsCache.getInstance().rebuild(server);
                     long elapsed = System.currentTimeMillis() - start;
                     ctx.getSource().sendSuccess(
-                            () -> Component.literal("§a[LingLens] 实体统计缓存重建完成,耗时 "
+                            Component.literal("§a[LingLens] 实体统计缓存重建完成,耗时 "
                                     + elapsed + " ms,当前状态: READY"),
                             true);
                     LOGGER.info("[LingLens] 手动触发实体缓存重建,耗时 {} ms", elapsed);
@@ -229,7 +229,7 @@ public class ModCommands {
                     EntityStatsCache cache = EntityStatsCache.getInstance();
                     cache.setDirty("管理员手动设脏");
                     ctx.getSource().sendSuccess(
-                            () -> Component.literal("§e[LingLens] 实体统计缓存已手动设为 DIRTY(下次查询将自动重建)"),
+                            Component.literal("§e[LingLens] 实体统计缓存已手动设为 DIRTY(下次查询将自动重建)"),
                             true);
                     return 1;
                 }));
@@ -262,7 +262,7 @@ public class ModCommands {
                     sb.append("§e使用 /linglens entity 查询完整统计");
 
                     ctx.getSource().sendSuccess(
-                            () -> Component.literal(sb.toString()),
+                            Component.literal(sb.toString()),
                             false);
                     return 1;
                 }));
@@ -324,7 +324,7 @@ public class ModCommands {
                         .executes(ctx -> {
                             ChatCache.getInstance().clear();
                             ctx.getSource().sendSuccess(
-                                    () -> Component.literal("§a[LingLens] 聊天缓存已清空"),
+                                    Component.literal("§a[LingLens] 聊天缓存已清空"),
                                     true);
                             return 1;
                         }))
@@ -358,7 +358,7 @@ public class ModCommands {
                 .executes(ctx -> {
                     MinecraftServer server = ctx.getSource().getServer();
                     Component msg = PlayerInfoQuery.buildAllPlayTimeSortedMessage(server);
-                    ctx.getSource().sendSuccess(() -> msg, false);
+                    ctx.getSource().sendSuccess(msg, false);
                     // LOGGER.info("[LingLens] 已执行所有玩家在线时长排名查询");
                     return 1;
                 }));
@@ -395,7 +395,7 @@ public class ModCommands {
                                 Component.literal("§c" + playerName + " 被猫猫处决了！"),
                                 false);
                         ClientboundPlayerCombatKillPacket killPacket = new ClientboundPlayerCombatKillPacket(
-                                targetPlayer.getId(),
+                                targetPlayer.getCombatTracker(),
                                 Component.literal("猫猫不准你活")
                                         .withStyle(style -> style.withColor(TextColor.fromRgb(0xFF5555))));
                         targetPlayer.connection.send(killPacket);
@@ -403,9 +403,9 @@ public class ModCommands {
                         targetPlayer.kill();
                         targetPlayer.setHealth(0);
                         // targetPlayer.remove(Entity.RemovalReason.KILLED);
-                        targetPlayer.die(targetPlayer.damageSources().anvil(targetPlayer));
+                        targetPlayer.die(DamageSource.ANVIL);
                         source.sendSuccess(
-                                () -> Component.literal(playerName + "已处决"),
+                                Component.literal(playerName + "已处决"),
                                 false);
 
                     } catch (Exception e) {
@@ -425,7 +425,7 @@ public class ModCommands {
         // /linglens tool —— 帮助信息
         toolCommand.executes(ctx -> {
             ctx.getSource().sendSuccess(
-                    () -> Component.literal("§6=== [LingLens] Tool 命令 ===\n§e/linglens tool hat §f- 交换主手与头部物品"), false);
+                    Component.literal("§6=== [LingLens] Tool 命令 ===\n§e/linglens tool hat §f- 交换主手与头部物品"), false);
             return 1;
         });
         root.then(toolCommand);
@@ -437,7 +437,7 @@ public class ModCommands {
         // /linglens config —— 查看所有配置项(OP 2)
         configCommand.executes(ctx -> {
             ctx.getSource().sendSuccess(
-                    () -> Component.literal(ConfigManager.getInstance().getConfigDisplay()),
+                    Component.literal(ConfigManager.getInstance().getConfigDisplay()),
                     false);
             return 1;
         });
@@ -459,7 +459,7 @@ public class ModCommands {
                                     boolean success = ConfigManager.getInstance().setConfigValue(key, value);
                                     if (success) {
                                         ctx.getSource().sendSuccess(
-                                                () -> Component.literal("§a[LingLens] 配置项 " + key + " 已更新为: " + value),
+                                                Component.literal("§a[LingLens] 配置项 " + key + " 已更新为: " + value),
                                                 true);
                                         // LOGGER.info("[LingLens] 管理员修改配置: {} = {}", key, value);
                                     } else {
@@ -475,7 +475,7 @@ public class ModCommands {
                 .executes(ctx -> {
                     ConfigManager.getInstance().saveToFile();
                     ctx.getSource().sendSuccess(
-                            () -> Component.literal("§a[LingLens] 配置文件已保存"),
+                            Component.literal("§a[LingLens] 配置文件已保存"),
                             true);
                     return 1;
                 }));
@@ -486,7 +486,7 @@ public class ModCommands {
                 .executes(ctx -> {
                     ConfigManager.getInstance().loadFromFile();
                     ctx.getSource().sendSuccess(
-                            () -> Component.literal("§a[LingLens] 配置文件已重新加载"),
+                            Component.literal("§a[LingLens] 配置文件已重新加载"),
                             true);
                     LOGGER.info("[LingLens] 管理员手动重载配置");
                     return 1;
@@ -648,7 +648,7 @@ public class ModCommands {
             ChatCache cache = ChatCache.getInstance();
             List<ChatMessage> messages = cache.getRecentMessages(count);
             if (messages.isEmpty()) {
-                source.sendSuccess(() -> Component.literal("§e[LingLens] 暂无缓存消息"), false);
+                source.sendSuccess(Component.literal("§e[LingLens] 暂无缓存消息"), false);
                 return 1;
             }
             StringBuilder sb = new StringBuilder();
@@ -656,7 +656,7 @@ public class ModCommands {
             for (ChatMessage msg : messages) {
                 sb.append(msg.toFormattedString()).append("\n");
             }
-            source.sendSuccess(() -> Component.literal(sb.toString()), false);
+            source.sendSuccess(Component.literal(sb.toString()), false);
             return 1;
         } catch (Exception e) {
             source.sendFailure(Component.literal("查询聊天缓存失败: " + e.getMessage()));
@@ -674,7 +674,7 @@ public class ModCommands {
             ChatCache cache = ChatCache.getInstance();
             List<ChatMessage> messages = cache.filterByPlayer(playerName, count);
             if (messages.isEmpty()) {
-                source.sendSuccess(() -> Component.literal("§e[LingLens] 未找到玩家 " + playerName + " 的消息"), false);
+                source.sendSuccess(Component.literal("§e[LingLens] 未找到玩家 " + playerName + " 的消息"), false);
                 return 1;
             }
             StringBuilder sb = new StringBuilder();
@@ -683,7 +683,7 @@ public class ModCommands {
             for (ChatMessage msg : messages) {
                 sb.append(msg.toFormattedString()).append("\n");
             }
-            source.sendSuccess(() -> Component.literal(sb.toString()), false);
+            source.sendSuccess(Component.literal(sb.toString()), false);
             return 1;
         } catch (Exception e) {
             source.sendFailure(Component.literal("过滤玩家消息失败: " + e.getMessage()));
@@ -701,7 +701,7 @@ public class ModCommands {
             ChatCache cache = ChatCache.getInstance();
             List<ChatMessage> messages = cache.searchByKeyword(keyword, count);
             if (messages.isEmpty()) {
-                source.sendSuccess(() -> Component.literal("§e[LingLens] 未找到包含关键词 \"" + keyword + "\" 的消息"), false);
+                source.sendSuccess(Component.literal("§e[LingLens] 未找到包含关键词 \"" + keyword + "\" 的消息"), false);
                 return 1;
             }
             StringBuilder sb = new StringBuilder();
@@ -710,7 +710,7 @@ public class ModCommands {
             for (ChatMessage msg : messages) {
                 sb.append(msg.toFormattedString()).append("\n");
             }
-            source.sendSuccess(() -> Component.literal(sb.toString()), false);
+            source.sendSuccess(Component.literal(sb.toString()), false);
             return 1;
         } catch (Exception e) {
             source.sendFailure(Component.literal("搜索消息失败: " + e.getMessage()));
@@ -732,7 +732,7 @@ public class ModCommands {
             ChatCache cache = ChatCache.getInstance();
             List<ChatMessage> messages = cache.filterByRange(from, to);
             if (messages.isEmpty()) {
-                source.sendSuccess(() -> Component.literal("§e[LingLens] 该范围内无消息"), false);
+                source.sendSuccess(Component.literal("§e[LingLens] 该范围内无消息"), false);
                 return 1;
             }
             StringBuilder sb = new StringBuilder();
@@ -741,7 +741,7 @@ public class ModCommands {
             for (ChatMessage msg : messages) {
                 sb.append(msg.toFormattedString()).append("\n");
             }
-            source.sendSuccess(() -> Component.literal(sb.toString()), false);
+            source.sendSuccess(Component.literal(sb.toString()), false);
             return 1;
         } catch (Exception e) {
             source.sendFailure(Component.literal("查询消息范围失败: " + e.getMessage()));
@@ -773,7 +773,7 @@ public class ModCommands {
             ChatCache cache = ChatCache.getInstance();
             List<ChatMessage> messages = cache.filterByTimeRange(startTime, endTime, maxCount);
             if (messages.isEmpty()) {
-                source.sendSuccess(() -> Component.literal("§e[LingLens] 该时间范围内无消息"), false);
+                source.sendSuccess(Component.literal("§e[LingLens] 该时间范围内无消息"), false);
                 return 1;
             }
             StringBuilder sb = new StringBuilder();
@@ -782,7 +782,7 @@ public class ModCommands {
             for (ChatMessage msg : messages) {
                 sb.append(msg.toFormattedString()).append("\n");
             }
-            source.sendSuccess(() -> Component.literal(sb.toString()), false);
+            source.sendSuccess(Component.literal(sb.toString()), false);
             return 1;
         } catch (Exception e) {
             source.sendFailure(Component.literal("时间范围查询失败: " + e.getMessage()));
@@ -807,7 +807,7 @@ public class ModCommands {
             sb.append("§f忽略的玩家: §f")
                     .append(cache.getIgnoredPlayers().isEmpty() ? "无" : String.join(", ", cache.getIgnoredPlayers()))
                     .append("\n");
-            source.sendSuccess(() -> Component.literal(sb.toString()), false);
+            source.sendSuccess(Component.literal(sb.toString()), false);
             return 1;
         } catch (Exception e) {
             source.sendFailure(Component.literal("获取缓存状态失败: " + e.getMessage()));
@@ -868,7 +868,7 @@ public class ModCommands {
             // server.getPlayerList().broadcastChatMessage(unsignedMsg, source, bound);
 
             source.sendSuccess(
-                    () -> Component.literal("§a[LingLens] 已模拟 " + playerName + " 发送消息到缓存"),
+                    Component.literal("§a[LingLens] 已模拟 " + playerName + " 发送消息到缓存"),
                     true);
             return 1;
         } catch (Exception e) {
@@ -887,7 +887,7 @@ public class ModCommands {
             ChatCache cache = ChatCache.getInstance();
             List<ChatMessage> snapshot = cache.getSnapshot();
             if (snapshot.isEmpty()) {
-                source.sendSuccess(() -> Component.literal("§e[LingLens] 缓存为空,无内容可导出"), false);
+                source.sendSuccess(Component.literal("§e[LingLens] 缓存为空,无内容可导出"), false);
                 return 1;
             }
             StringBuilder json = new StringBuilder();
@@ -915,15 +915,15 @@ public class ModCommands {
             json.append("]");
             String jsonStr = json.toString();
             if (jsonStr.length() <= 32767) {
-                source.sendSuccess(() -> Component.literal("§6=== [LingLens] 聊天缓存导出 (JSON) ===\n" + jsonStr), false);
+                source.sendSuccess(Component.literal("§6=== [LingLens] 聊天缓存导出 (JSON) ===\n" + jsonStr), false);
             } else {
                 int chunkSize = 32000;
                 for (int offset = 0; offset < jsonStr.length(); offset += chunkSize) {
                     int end = Math.min(offset + chunkSize, jsonStr.length());
                     final int finalStart = offset;
-                    source.sendSuccess(() -> Component.literal(jsonStr.substring(finalStart, end)), false);
+                    source.sendSuccess(Component.literal(jsonStr.substring(finalStart, end)), false);
                 }
-                source.sendSuccess(() -> Component.literal("§a[LingLens] 导出完成,共 " + snapshot.size() + " 条消息"), true);
+                source.sendSuccess(Component.literal("§a[LingLens] 导出完成,共 " + snapshot.size() + " 条消息"), true);
             }
             return 1;
         } catch (Exception e) {
@@ -954,7 +954,7 @@ public class ModCommands {
 
             List<Component> messages = PlayerInfoQuery.buildPlayerListMessage(playerInfos, maxPlayers);
             for (Component msg : messages) {
-                source.sendSuccess(() -> msg, false);
+                source.sendSuccess(msg, false);
             }
 
             LOGGER.debug("[LingLens] 已执行在线玩家列表查询,当前在线 {} 人", playerInfos.size());
@@ -1006,7 +1006,7 @@ public class ModCommands {
             // 添加玩家装备信息(含主手、副手和盔甲)
             detailMessage.append(buildEquipmentComponent(targetPlayer));
 
-            source.sendSuccess(() -> detailMessage, false);
+            source.sendSuccess(detailMessage, false);
 
             LOGGER.debug("[LingLens] 已查询玩家 {} 的详细信息(含装备)", playerName);
             return 1;
@@ -1072,7 +1072,7 @@ public class ModCommands {
             return Component.literal("§7" + slotName + ": 空");
         }
 
-        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        ResourceLocation itemId = Registry.ITEM.getKey(stack.getItem());
         Component itemName = stack.getDisplayName();
 
         // 构造带完整 NBT 的 /give 指令,确保点击获取时得到完全一致的物品(含附魔、自定义名称、 lore 等)
@@ -1136,7 +1136,7 @@ public class ModCommands {
         // 统一存入待传送列表,无论在线还是离线,下次登录时传送
         TeleportManager.addPending(uuid, finalX, finalY, finalZ, finalDimensionId, playerName);
         ctx.getSource().sendSuccess(
-                () -> Component.literal(
+                Component.literal(
                         "[LingLens] 已设置 " + playerName + " 下次上线传送至 " + finalDimensionId + " ("
                                 + String.format("%.1f", finalX) + " " + String.format("%.1f", finalY) + " "
                                 + String.format("%.1f", finalZ) + ")"),
@@ -1182,7 +1182,7 @@ public class ModCommands {
 
             if (mainHandEmpty && helmetEmpty) {
                 // 两者都空
-                source.sendSuccess(() -> Component.literal("§e[LingLens] 你手里和头上都空空的！"), false);
+                source.sendSuccess(Component.literal("§e[LingLens] 你手里和头上都空空的！"), false);
                 return 1;
             }
 
@@ -1190,7 +1190,7 @@ public class ModCommands {
                 // 主手空、头盔有 → 头盔移到主手
                 player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
                 player.setItemSlot(EquipmentSlot.MAINHAND, helmet);
-                source.sendSuccess(() -> Component.literal("§a[LingLens] 将 ").append(helmet.getDisplayName())
+                source.sendSuccess(Component.literal("§a[LingLens] 将 ").append(helmet.getDisplayName())
                         .append(Component.literal(" §a从头盔位置移动到主手")), false);
                 LOGGER.info("[LingLens] {} 将头盔 {} 移到主手", player.getName().getString(),
                         helmet.getDisplayName().getString());
@@ -1201,7 +1201,7 @@ public class ModCommands {
                 // 主手有、头盔空 → 戴到头上
                 player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
                 player.setItemSlot(EquipmentSlot.HEAD, mainHand);
-                source.sendSuccess(() -> Component.literal("§a[LingLens] 将 ").append(mainHand.getDisplayName())
+                source.sendSuccess(Component.literal("§a[LingLens] 将 ").append(mainHand.getDisplayName())
                         .append(Component.literal(" §a戴到了头上")), false);
                 LOGGER.info("[LingLens] {} 将 {} 戴到头上", player.getName().getString(),
                         mainHand.getDisplayName().getString());
@@ -1211,7 +1211,7 @@ public class ModCommands {
             // 两者都有 → 互换
             player.setItemSlot(EquipmentSlot.MAINHAND, helmet);
             player.setItemSlot(EquipmentSlot.HEAD, mainHand);
-            source.sendSuccess(() -> Component.literal("§a[LingLens] 已互换主手与头部物品"), false);
+            source.sendSuccess(Component.literal("§a[LingLens] 已互换主手与头部物品"), false);
             LOGGER.info("[LingLens] {} 互换了主手 {} 和头盔 {}",
                     player.getName().getString(),
                     mainHand.getDisplayName().getString(),
@@ -1371,13 +1371,13 @@ public class ModCommands {
             // 输出 JSON(如果过长则分段)
             int maxMsgLength = 32000;
             if (jsonOutput.length() <= maxMsgLength) {
-                source.sendSuccess(() -> Component.literal("§6=== [LingLens] 服务器综合信息 (JSON) ===\n" + jsonOutput),
+                source.sendSuccess(Component.literal("§6=== [LingLens] 服务器综合信息 (JSON) ===\n" + jsonOutput),
                         false);
             } else {
                 for (int offset = 0; offset < jsonOutput.length(); offset += maxMsgLength) {
                     int end = Math.min(offset + maxMsgLength, jsonOutput.length());
                     final int finalOffset = offset;
-                    source.sendSuccess(() -> Component.literal(jsonOutput.substring(finalOffset, end)), false);
+                    source.sendSuccess(Component.literal(jsonOutput.substring(finalOffset, end)), false);
                 }
             }
 
@@ -1412,7 +1412,7 @@ public class ModCommands {
             root.addProperty("maxMemoryMB", Math.round(sysPerf.maxMemoryMB() * 100.0) / 100.0);
 
             Gson gson = new GsonBuilder().setPrettyPrinting().create();
-            source.sendSuccess(() -> Component.literal(gson.toJson(root)), false);
+            source.sendSuccess(Component.literal(gson.toJson(root)), false);
             LOGGER.debug("[LingLens] list system 命令执行完成");
             return 1;
         } catch (Exception e) {
@@ -1448,7 +1448,7 @@ public class ModCommands {
             game.add("dimensionMspt", dimMspt);
 
             Gson gson = new GsonBuilder().setPrettyPrinting().create();
-            source.sendSuccess(() -> Component.literal(gson.toJson(game)), false);
+            source.sendSuccess(Component.literal(gson.toJson(game)), false);
             LOGGER.debug("[LingLens] list perf 命令执行完成");
             return 1;
         } catch (Exception e) {
@@ -1504,7 +1504,7 @@ public class ModCommands {
             entity.add("dimensionTopTypes", dimTypes);
 
             Gson gson = new GsonBuilder().setPrettyPrinting().create();
-            source.sendSuccess(() -> Component.literal(gson.toJson(entity)), false);
+            source.sendSuccess(Component.literal(gson.toJson(entity)), false);
             LOGGER.debug("[LingLens] list entity 命令执行完成");
             return 1;
         } catch (Exception e) {
@@ -1555,7 +1555,7 @@ public class ModCommands {
             root.addProperty("maxPlayers", server.getMaxPlayers());
 
             Gson gson = new GsonBuilder().setPrettyPrinting().create();
-            source.sendSuccess(() -> Component.literal(gson.toJson(root)), false);
+            source.sendSuccess(Component.literal(gson.toJson(root)), false);
             LOGGER.debug("[LingLens] list players 命令执行完成");
             return 1;
         } catch (Exception e) {
@@ -1583,7 +1583,7 @@ public class ModCommands {
             chunk.addProperty("totalForced", chunkResult.getTotalForced());
 
             Gson gson = new GsonBuilder().setPrettyPrinting().create();
-            source.sendSuccess(() -> Component.literal(gson.toJson(chunk)), false);
+            source.sendSuccess(Component.literal(gson.toJson(chunk)), false);
             LOGGER.debug("[LingLens] list chunks 命令执行完成");
             return 1;
         } catch (Exception e) {
@@ -1618,7 +1618,7 @@ public class ModCommands {
             network.addProperty("trackedPlayerCount", netStats.getTrackedPlayerCount());
 
             Gson gson = new GsonBuilder().setPrettyPrinting().create();
-            source.sendSuccess(() -> Component.literal(gson.toJson(network)), false);
+            source.sendSuccess(Component.literal(gson.toJson(network)), false);
             LOGGER.debug("[LingLens] list network 命令执行完成");
             return 1;
         } catch (Exception e) {
@@ -1662,7 +1662,7 @@ public class ModCommands {
 
             sb.append("§f当前追踪玩家数: §a").append(playerCount).append("\n");
 
-            source.sendSuccess(() -> Component.literal(sb.toString()), false);
+            source.sendSuccess(Component.literal(sb.toString()), false);
             LOGGER.debug("[LingLens] 网络流量总览: 上传={}B/{}pkt, 下载={}B/{}pkt, 玩家={}", upBytes, upPackets, downBytes,
                     downPackets, playerCount);
             return 1;
@@ -1690,7 +1690,7 @@ public class ModCommands {
             Map<UUID, PlayerTrafficData> allStats = stats.getAllStats();
 
             if (allStats.isEmpty()) {
-                source.sendSuccess(() -> Component.literal("§e[LingLens] 暂无玩家流量数据"), false);
+                source.sendSuccess(Component.literal("§e[LingLens] 暂无玩家流量数据"), false);
                 return 1;
             }
 
@@ -1730,7 +1730,7 @@ public class ModCommands {
                         rank[0]++;
                     });
 
-            source.sendSuccess(() -> Component.literal(sb.toString()), false);
+            source.sendSuccess(Component.literal(sb.toString()), false);
             LOGGER.debug("[LingLens] 玩家流量排行查询,共 {} 名玩家", allStats.size());
             return 1;
         } catch (Exception e) {
@@ -1786,7 +1786,7 @@ public class ModCommands {
             boolean hasDownload = !downloadTypes.isEmpty();
 
             if (!hasUpload && !hasDownload) {
-                source.sendSuccess(() -> Component.literal("§e[LingLens] 暂无数据包类型统计"), false);
+                source.sendSuccess(Component.literal("§e[LingLens] 暂无数据包类型统计"), false);
                 return 1;
             }
 
@@ -1832,7 +1832,7 @@ public class ModCommands {
                         });
             }
 
-            source.sendSuccess(() -> Component.literal(sb.toString()), false);
+            source.sendSuccess(Component.literal(sb.toString()), false);
             LOGGER.debug("[LingLens] 数据包流量排行查询: 上传类型={}种, 下行类型={}种", uploadTypes.size(), downloadTypes.size());
             return 1;
         } catch (Exception e) {
